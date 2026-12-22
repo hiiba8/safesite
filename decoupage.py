@@ -8,28 +8,27 @@ import xml.etree.ElementTree as ET
 dossier_xml = "data/VOC2028/Annotations"
 dossier_img = "data/VOC2028/JPEGImages"
 graine = 42
-seuil = 5    # distance de Hamming maximale (sur 64 bits) pour parler de quasi-doublon
+seuil = 5  # distance de Hamming max entre deux dHash
 
-# Vérification : les deux dossiers existent
 for dossier in [dossier_xml, dossier_img]:
     if not os.path.isdir(dossier):
         raise SystemExit("Dossier introuvable : " + os.path.abspath(dossier)
                          + "\nRemettre les données dans data/ et lancer le script depuis le dossier du projet.")
 
-# Étape 1 : retrouver chaque image par son numéro (extension .jpg ou .JPG)
+# certaines images sont en .JPG
 images = {}
 for nom in os.listdir(dossier_img):
     if nom.startswith("."):
-        continue    # fichiers cachés de macOS (.DS_Store, ._xxx)
+        continue  # .DS_Store
     images[os.path.splitext(nom)[0]] = nom
 
 numeros = sorted(nom[:-4] for nom in os.listdir(dossier_xml) if nom.endswith(".xml") and not nom.startswith("."))
 
-# Étape 2 : empreinte de chaque image (dHash, 64 bits) et nombre d'objets par classe
+# dHash 64 bits + nb de hat / person par image
 empreintes = []
-nb_objets = {}    # numéro -> (nb hat, nb person)
-lisibles = []     # numéros des images lues correctement
-problemes = []    # (numéro, raison) des images écartées
+nb_objets = {}
+lisibles = []
+problemes = []
 
 for numero in numeros:
     if numero not in images:
@@ -37,20 +36,19 @@ for numero in numeros:
         continue
     try:
         img = Image.open(os.path.join(dossier_img, images[numero]))
-        img.draft("L", (80, 80))                  # lecture JPEG rapide en petite taille
-        img = img.convert("L").resize((9, 8))     # niveaux de gris, 9 colonnes x 8 lignes
+        img.draft("L", (80, 80))
+        img = img.convert("L").resize((9, 8))
         pixels = np.array(img)
-    except OSError as erreur:                 # image abîmée, tronquée ou vide
+    except OSError as erreur:
         problemes.append((numero, str(erreur)))
         continue
     lisibles.append(numero)
-    empreintes.append((pixels[:, 1:] > pixels[:, :-1]).flatten())   # 64 booléens
+    empreintes.append((pixels[:, 1:] > pixels[:, :-1]).flatten())
 
     racine = ET.parse(os.path.join(dossier_xml, numero + ".xml")).getroot()
     noms = [o.find("name").text.strip() for o in racine.findall("object")]
     nb_objets[numero] = (noms.count("hat"), noms.count("person"))
 
-# Les images écartées sont notées dans un fichier (anomalies à citer dans le rapport, EF1)
 os.makedirs("resultats", exist_ok=True)
 with open("resultats/images_ecartees.csv", "w", newline="") as f:
     ecrivain = csv.writer(f)
@@ -64,10 +62,10 @@ numeros = lisibles
 if len(numeros) == 0:
     raise SystemExit("Aucune image lisible : le dossier data/ est vide ou incomplet.")
 
-empreintes = np.array(empreintes)    # tableau (nb images, 64)
+empreintes = np.array(empreintes)
 
-# Étape 3 : regrouper les quasi-doublons (distance de Hamming <= seuil)
-groupe = np.arange(len(numeros))     # au début, chaque image est son propre groupe
+# quasi-doublons dans un même groupe
+groupe = np.arange(len(numeros))
 nb_paires = 0
 
 for i in range(len(numeros) - 1):
@@ -88,17 +86,13 @@ print("Plus gros groupes :", sorted(tailles_groupes[tailles_groupes > 1].tolist(
 g_max = np.argmax(tailles_groupes)
 print("Images du plus gros groupe :", [numeros[i] for i in np.where(groupe == g_max)[0][:6]])
 
-# Étape 3 bis : les images PartA viennent de caméras de salles de classe (SCUT-HEAD).
-# Les mêmes salles reviennent souvent : on les garde toutes dans un seul groupe.
+# PartA = salles de classe SCUT-HEAD, mêmes caméras : un seul groupe
 indices_partA = [i for i in range(len(numeros)) if numeros[i].startswith("PartA")]
 for i in indices_partA:
     groupe[groupe == groupe[i]] = groupe[indices_partA[0]]
 print("Images PartA regroupées :", len(indices_partA))
 
-# Étape 4 : découpage 70 / 15 / 15, en gardant chaque groupe d'un seul côté
-# On équilibre 3 quantités à la fois : images, têtes hat, têtes person.
-# Les plus gros groupes sont placés en premier ; chaque groupe va dans l'ensemble
-# qui reste le moins rempli après l'ajout, par rapport à son objectif.
+# split 70/15/15 par groupe, équilibré sur images / hat / person
 membres_groupes = {}
 for i in range(len(numeros)):
     membres_groupes.setdefault(int(groupe[i]), []).append(numeros[i])
@@ -106,23 +100,23 @@ for i in range(len(numeros)):
 ids_groupes = sorted(membres_groupes)
 random.seed(graine)
 random.shuffle(ids_groupes)
-ids_groupes.sort(key=lambda g: len(membres_groupes[g]), reverse=True)    # à taille égale, l'ordre aléatoire est gardé
+ids_groupes.sort(key=lambda g: len(membres_groupes[g]), reverse=True)
 
 parts = {"train": 0.70, "val": 0.15, "test": 0.15}
 ensembles = {"train": [], "val": [], "test": []}
-contenu = {nom: np.zeros(3) for nom in parts}    # images, hat, person déjà placés
+contenu = {nom: np.zeros(3) for nom in parts}  # images, hat, person
 
 total = np.array([len(numeros),
                   sum(nb_objets[n][0] for n in numeros),
                   sum(nb_objets[n][1] for n in numeros)], dtype=float)
-total = np.maximum(total, 1)    # évite une division par zéro si une classe est absente
+total = np.maximum(total, 1)
 
 for g in ids_groupes:
     membres = membres_groupes[g]
     ajout = np.array([len(membres),
                       sum(nb_objets[n][0] for n in membres),
                       sum(nb_objets[n][1] for n in membres)], dtype=float)
-    poids = ajout / total    # un groupe riche en hat est placé surtout selon les hat
+    poids = ajout / total
     remplissage = {nom: (poids * (contenu[nom] + ajout) / (parts[nom] * total)).sum() for nom in parts}
     choix = min(remplissage, key=remplissage.get)
     ensembles[choix] = ensembles[choix] + membres
@@ -130,7 +124,6 @@ for g in ids_groupes:
 
 train, val, test = ensembles["train"], ensembles["val"], ensembles["test"]
 
-# Étape 5 : sauvegarde et vérifications
 os.makedirs("splits", exist_ok=True)
 for nom_ens, ens in [("train", train), ("val", val), ("test", test)]:
     with open("splits/" + nom_ens + ".txt", "w") as f:
