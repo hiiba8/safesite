@@ -1,0 +1,6 @@
+essai,f1_global,rappel_sans_global,f1_hors_scut,rappel_sans_hors_scut,precision_sans_hors_scut,seuil_rappel_vise,precision_rappel_vise,parametres,mo,ms_par_tete_lot1,ms_par_tete_lot32
+sgd_lr1e-1,0.9024,0.9701,0.9277,0.9127,0.8762,0.1144,0.7681,294129,1.2,2.243,0.253
+sgd_lr1e-1_g43,0.892,0.9671,0.9159,0.9064,0.8499,0.2224,0.7541,294129,1.2,2.271,0.182
+sgd_lr1e-1_g44,0.832,0.9369,0.9157,0.8794,0.8722,0.1007,0.7371,294129,1.2,2.276,0.188
+resnet18_extraction,0.8847,0.9642,0.9057,0.8836,0.8416,0.2517,0.7186,11177025,44.79,6.842,1.599
+resnet18_finetuning,0.9364,0.9815,0.9524,0.9397,0.9206,0.3974,0.9122,11177025,44.79,7.271,1.573

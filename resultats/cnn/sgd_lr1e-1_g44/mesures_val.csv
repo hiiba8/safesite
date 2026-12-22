@@ -1,0 +1,14 @@
+ensemble,classe,precision,rappel,f1
+global,sans casque,0.9961,0.9369,0.9656
+global,avec casque,0.5507,0.9542,0.6984
+hors SCUT,sans casque,0.8722,0.8794,0.8758
+hors SCUT,avec casque,0.9571,0.9542,0.9557
+SCUT,sans casque,1.0,0.9386,0.9683
+< 32x32,sans casque,0.9958,0.9244,0.9588
+< 32x32,avec casque,0.373,0.9207,0.5309
+32 à 96,sans casque,0.9968,0.9517,0.9737
+32 à 96,avec casque,0.6457,0.9662,0.7741
+>= 96x96,sans casque,0.995,0.9479,0.9709
+>= 96x96,avec casque,0.7789,0.9746,0.8658
+"hors SCUT, < 32x32",sans casque,0.8794,0.8953,0.8873
+"hors SCUT, < 32x32",avec casque,0.9316,0.9207,0.9261

@@ -1,0 +1,13 @@
+{
+  "nom": "wd1e-1",
+  "epoques": 20,
+  "lot": 128,
+  "optimiseur": "adamw",
+  "lr": 0.001,
+  "wd": 0.1,
+  "dropout": 0.0,
+  "sans_augmentation": false,
+  "graine": 42,
+  "appareil": "mps",
+  "torch": "2.8.0"
+}

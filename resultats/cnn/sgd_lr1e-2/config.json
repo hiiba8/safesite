@@ -1,0 +1,13 @@
+{
+  "nom": "sgd_lr1e-2",
+  "epoques": 20,
+  "lot": 128,
+  "optimiseur": "sgd",
+  "lr": 0.01,
+  "wd": 0.0,
+  "dropout": 0.0,
+  "sans_augmentation": false,
+  "graine": 42,
+  "appareil": "mps",
+  "torch": "2.8.0"
+}

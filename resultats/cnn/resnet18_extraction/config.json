@@ -1,0 +1,13 @@
+{
+  "modes": [
+    "extraction",
+    "finetuning"
+  ],
+  "epoques": 10,
+  "lot": 128,
+  "graine": 42,
+  "mode": "extraction",
+  "cote": 128,
+  "appareil": "mps",
+  "torch": "2.8.0"
+}
