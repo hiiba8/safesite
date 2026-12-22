@@ -1,0 +1,14 @@
+ensemble,classe,precision,rappel,f1
+référence : toujours sans casque,sans casque,0.925,1.0,0.961
+référence : toujours sans casque,avec casque,0.0,0.0,0.0
+"baseline couleur, val",sans casque,0.9811,0.8556,0.9141
+"baseline couleur, val",avec casque,0.3092,0.797,0.4455
+"val, têtes < 32x32",sans casque,0.9815,0.8233,0.8955
+"val, têtes < 32x32",avec casque,0.1588,0.683,0.2577
+"val, têtes 32 à 96",sans casque,0.983,0.8917,0.9351
+"val, têtes 32 à 96",avec casque,0.4115,0.8308,0.5504
+"val, têtes >= 96x96",sans casque,0.9744,0.8905,0.9306
+"val, têtes >= 96x96",avec casque,0.601,0.8756,0.7128
+"val, images PartB",sans casque,1.0,0.8569,0.923
+"val, hors PartB",sans casque,0.5865,0.8108,0.6806
+"val, hors PartB",avec casque,0.9223,0.797,0.8551
