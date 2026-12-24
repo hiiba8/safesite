@@ -1,0 +1,8 @@
+{
+ "materiel": "arm64 cpu",
+ "torch": "2.8.0",
+ "ms_par_image": 895.6,
+ "ms_p95": 1062.4,
+ "parametres": 41357406,
+ "mo": 165.7
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSite</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #1d2329; background: #f3f4f5; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 24px; background: #fff; border-bottom: 1px solid #d5d9dd; }
+  h1 { font-size: 20px; margin: 0 auto 0 0; }
+  h2 { font-size: 14px; margin: 0 0 8px; color: #56606a; font-weight: 600; }
+  select, button { font: inherit; padding: 7px 10px; border: 1px solid #b4bbc2; border-radius: 6px; background: #fff; color: inherit; max-width: 260px; }
+  button { background: #1d2329; color: #fff; border-color: #1d2329; cursor: pointer; }
+  :focus-visible { outline: 3px solid #5b9bd5; outline-offset: 2px; }
+  main { padding: 20px 24px; max-width: 1700px; margin: auto; }
+  #etat { padding: 14px 18px; border-radius: 6px; background: #fff; border: 1px solid #d5d9dd; margin-bottom: 20px; font-size: 18px; }
+  #etat strong { font-size: 26px; margin-right: 14px; }
+  #etat.alerte { background: #c62828; border-color: #c62828; color: #fff; }
+  #etat.ok { background: #2e7031; border-color: #2e7031; color: #fff; }
+  #vues { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  #vues img { width: 100%; max-height: 62vh; object-fit: contain; background: #e3e6e8; border-radius: 4px; display: block; }
+  .cle { font-weight: 400; margin-left: 12px; white-space: nowrap; }
+  .cle::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; border: 3px solid #e62828; vertical-align: -1px; }
+  .cle.avec::before { border-color: #28c83c; }
+  details { margin-top: 20px; background: #fff; border: 1px solid #d5d9dd; border-radius: 6px; padding: 12px 18px; }
+  summary { cursor: pointer; font-weight: 600; }
+  pre { font-size: 13px; max-height: 420px; overflow: auto; }
+  body.survol { box-shadow: inset 0 0 0 5px #5b9bd5; }
+  [hidden] { display: none !important; }
+  @media (max-width: 800px) { #vues { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SafeSite</h1>
+  <label>Détecteur <select id="modele"></select></label>
+  <label id="zone-exemples" hidden>Exemple <select id="exemples"><option value="">Choisir…</option></select></label>
+  <button id="ouvrir">Ouvrir une image</button>
+  <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+</header>
+<main>
+  <div id="etat" role="status">Ouvrir une image ou la glisser dans la page.</div>
+  <div id="vues" hidden>
+    <section><h2>Image d'entrée</h2><img id="entree" alt="Image d'entrée"></section>
+    <section><h2>Image annotée <span class="cle">sans casque</span><span class="cle avec">casque</span></h2><img id="annotee" alt="Image annotée"></section>
+  </div>
+  <details id="sortie" open hidden><summary>Sortie JSON</summary><pre id="json"></pre></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let courante = null, demande = 0;
+
+function etat(classe, titre, texte) {
+  $("etat").className = classe;
+  $("etat").replaceChildren();
+  if (titre) $("etat").append(Object.assign(document.createElement("strong"), {textContent: titre}));
+  $("etat").append(texte);
+}
+
+async function analyser(image, nom) {
+  // une réponse arrivée après un nouveau choix est ignorée
+  const moi = ++demande;
+  courante = {image, nom};
+  URL.revokeObjectURL($("entree").src);
+  $("entree").src = URL.createObjectURL(image);
+  $("annotee").removeAttribute("src");
+  $("vues").hidden = false;
+  $("sortie").hidden = true;
+  etat("", "", "Analyse en cours…");
+  try {
+    const url = "/analyser?" + new URLSearchParams({modele: $("modele").value, image: nom});
+    const reponse = await fetch(url, {method: "POST", body: image});
+    const r = await reponse.json();
+    if (moi !== demande) return;
+    if (!reponse.ok) throw new Error(r.erreur);
+    $("annotee").src = "data:image/jpeg;base64," + r.annotee;
+    const s = r.resultat, n = s.personnes_sans_casque;
+    etat(s.alerte ? "alerte" : "ok", s.alerte ? "ALERTE" : "Pas d'alerte",
+      `${n} ${n > 1 ? "personnes" : "personne"} sans casque, ${s.personnes_avec_casque} avec casque (${s.modele}, ${r.ms} ms)`);
+    $("json").textContent = JSON.stringify(s, null, 1);
+    $("sortie").hidden = false;
+  } catch (e) {
+    if (moi !== demande) return;
+    $("vues").hidden = true;
+    etat("", "Erreur", e.message);
+  }
+}
+
+$("ouvrir").onclick = () => $("fichier").click();
+$("fichier").onchange = e => {
+  const f = e.target.files[0];
+  if (f) { $("exemples").value = ""; analyser(f, f.name); }
+  e.target.value = "";
+};
+$("modele").onchange = () => courante && analyser(courante.image, courante.nom);
+$("exemples").onchange = async e => {
+  const nom = e.target.value;
+  if (!nom) return;
+  const image = await (await fetch("/exemples/" + encodeURIComponent(nom))).blob();
+  if ($("exemples").value === nom) analyser(image, nom);
+};
+document.ondragover = e => { e.preventDefault(); document.body.classList.add("survol"); };
+document.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove("survol"); };
+document.ondrop = e => {
+  e.preventDefault();
+  document.body.classList.remove("survol");
+  const f = e.dataTransfer.files[0];
+  if (f) { $("exemples").value = ""; analyser(f, f.name); }
+};
+
+fetch("/config").then(r => r.json()).then(c => {
+  for (const m of c.modeles) $("modele").add(new Option(m, m, false, m === c.retenu));
+  for (const n of c.exemples) $("exemples").add(new Option(n, n));
+  $("zone-exemples").hidden = !c.exemples.length;
+});
+</script>
+</body>
+</html>

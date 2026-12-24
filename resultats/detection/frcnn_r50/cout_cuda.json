@@ -1,0 +1,8 @@
+{
+ "materiel": "Tesla T4",
+ "torch": "2.11.0+cu130",
+ "ms_par_image": 128.1,
+ "ms_p95": 146.7,
+ "parametres": 41357406,
+ "mo": 165.7
+}
