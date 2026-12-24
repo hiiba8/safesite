@@ -1,9 +1,11 @@
 import json
+from unittest.mock import mock_open, patch
 
 import numpy as np
 
 from alerte import Detecteur, annoter, post_traiter, sortie_metier
 from evaluer_detection import filtrer
+from predire_detection import appareil_par_defaut
 
 hasard = np.random.default_rng(42)
 reglage = {"nms": 0.5, "commune": True, "seuil_sans": 0.2, "seuil_avec": 0.5}
@@ -59,6 +61,25 @@ def test_grande_image_dans_son_repere():
     boites, _, _ = d(np.zeros((1920, 2560, 3), np.uint8))
     assert vues == [(960, 1280, 3)]
     assert np.allclose(boites, [[256, 192, 512, 384]])
+
+
+def test_appareil_par_defaut():
+    for cuda, mps, attendu in [(True, False, ("cuda", "cuda")), (False, True, ("mps", "cpu")),
+                               (False, False, ("cpu", "cpu"))]:
+        with patch("torch.cuda.is_available", return_value=cuda), \
+                patch("torch.backends.mps.is_available", return_value=mps):
+            assert (appareil_par_defaut("yolo11s"), appareil_par_defaut("frcnn_r50")) == attendu
+
+
+def test_appareil_impose():
+    for impose, attendu in [(None, "cpu"), ("mps", "mps")]:
+        with patch("torch.cuda.is_available", return_value=False), \
+                patch("torch.backends.mps.is_available", return_value=True), \
+                patch("alerte.modeles_prets", return_value=["frcnn_r50"]), \
+                patch("alerte.open", mock_open(read_data='{"choisi": {}}'), create=True), \
+                patch("alerte.charger") as charger:
+            Detecteur("frcnn_r50", impose)
+        assert charger.call_args[0][1] == attendu
 
 
 if __name__ == "__main__":

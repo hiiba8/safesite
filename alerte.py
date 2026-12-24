@@ -4,10 +4,9 @@ import os
 
 import cv2
 import numpy as np
-import torch
 
 from boites import nms
-from predire_detection import charger
+from predire_detection import appareil_par_defaut, charger
 
 racine = os.path.join("resultats", "detection")
 modele_retenu = "yolo11s"  # provisoire, à fixer d'après la comparaison sur la validation
@@ -15,12 +14,6 @@ noms_classes = ("sans_casque", "casque")
 couleurs = ((40, 40, 230), (60, 200, 40))  # BGR
 cote_max = 1280  # même réduction que preparer_detection.py, donc mêmes conditions que l'évaluation
 extensions = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
-
-
-def appareil_disponible():
-    if torch.cuda.is_available():
-        return "cuda"
-    return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
 def modeles_prets():
@@ -51,7 +44,7 @@ class Detecteur:
         self.nom = nom
         with open(os.path.join(racine, nom, "seuils.json")) as f:
             self.reglage = json.load(f)["choisi"]
-        self.modele = charger(nom, appareil or appareil_disponible(), brut=True)
+        self.modele = charger(nom, appareil or appareil_par_defaut(nom), brut=True)
 
     def __call__(self, img):
         h, l = img.shape[:2]

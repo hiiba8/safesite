@@ -1,0 +1,66 @@
+essai,ensemble,classe,precision,rappel,f1
+sgd_lr1e-1,global,sans casque,0.9949,0.9663,0.9804
+sgd_lr1e-1,global,avec casque,0.6936,0.9387,0.7977
+sgd_lr1e-1,hors SCUT,sans casque,0.8369,0.8802,0.858
+sgd_lr1e-1,hors SCUT,avec casque,0.9564,0.9387,0.9475
+sgd_lr1e-1,SCUT,sans casque,1.0,0.9689,0.9842
+sgd_lr1e-1,< 32x32,sans casque,0.994,0.9661,0.9798
+sgd_lr1e-1,< 32x32,avec casque,0.5934,0.8939,0.7133
+sgd_lr1e-1,32 à 96,sans casque,0.9968,0.9657,0.981
+sgd_lr1e-1,32 à 96,avec casque,0.6941,0.9613,0.8062
+sgd_lr1e-1,>= 96x96,sans casque,0.9928,0.9697,0.9811
+sgd_lr1e-1,>= 96x96,avec casque,0.8578,0.9628,0.9073
+sgd_lr1e-1,"hors SCUT, < 32x32",sans casque,0.7984,0.8739,0.8344
+sgd_lr1e-1,"hors SCUT, < 32x32",avec casque,0.9365,0.8939,0.9147
+sgd_lr1e-1_g43,global,sans casque,0.9946,0.973,0.9837
+sgd_lr1e-1_g43,global,avec casque,0.7375,0.9351,0.8246
+sgd_lr1e-1_g43,hors SCUT,sans casque,0.8257,0.8616,0.8433
+sgd_lr1e-1_g43,hors SCUT,avec casque,0.9498,0.9351,0.9424
+sgd_lr1e-1_g43,SCUT,sans casque,1.0,0.9763,0.988
+sgd_lr1e-1_g43,< 32x32,sans casque,0.9948,0.9717,0.9831
+sgd_lr1e-1_g43,< 32x32,avec casque,0.6402,0.9091,0.7513
+sgd_lr1e-1_g43,32 à 96,sans casque,0.9962,0.9743,0.9851
+sgd_lr1e-1_g43,32 à 96,avec casque,0.7504,0.9536,0.8399
+sgd_lr1e-1_g43,>= 96x96,sans casque,0.9887,0.9742,0.9814
+sgd_lr1e-1_g43,>= 96x96,avec casque,0.8741,0.9415,0.9065
+sgd_lr1e-1_g43,"hors SCUT, < 32x32",sans casque,0.8125,0.8198,0.8161
+sgd_lr1e-1_g43,"hors SCUT, < 32x32",avec casque,0.913,0.9091,0.9111
+sgd_lr1e-1_g44,global,sans casque,0.9969,0.9426,0.969
+sgd_lr1e-1_g44,global,avec casque,0.5769,0.9638,0.7217
+sgd_lr1e-1_g44,hors SCUT,sans casque,0.893,0.845,0.8684
+sgd_lr1e-1_g44,hors SCUT,avec casque,0.9457,0.9638,0.9547
+sgd_lr1e-1_g44,SCUT,sans casque,1.0,0.9456,0.972
+sgd_lr1e-1_g44,< 32x32,sans casque,0.9968,0.9354,0.9651
+sgd_lr1e-1_g44,< 32x32,avec casque,0.4477,0.9459,0.6078
+sgd_lr1e-1_g44,32 à 96,sans casque,0.9984,0.9495,0.9733
+sgd_lr1e-1_g44,32 à 96,avec casque,0.6116,0.9807,0.7533
+sgd_lr1e-1_g44,>= 96x96,sans casque,0.9926,0.951,0.9713
+sgd_lr1e-1_g44,>= 96x96,avec casque,0.7887,0.9628,0.8671
+sgd_lr1e-1_g44,"hors SCUT, < 32x32",sans casque,0.8786,0.8153,0.8458
+sgd_lr1e-1_g44,"hors SCUT, < 32x32",avec casque,0.9142,0.9459,0.9298
+resnet18_extraction,global,sans casque,0.9928,0.9704,0.9814
+resnet18_extraction,global,avec casque,0.7142,0.9129,0.8014
+resnet18_extraction,hors SCUT,sans casque,0.7815,0.8719,0.8242
+resnet18_extraction,hors SCUT,avec casque,0.9523,0.9129,0.9322
+resnet18_extraction,SCUT,sans casque,1.0,0.9733,0.9865
+resnet18_extraction,< 32x32,sans casque,0.9891,0.9586,0.9736
+resnet18_extraction,< 32x32,avec casque,0.5202,0.8095,0.6334
+resnet18_extraction,32 à 96,sans casque,0.9965,0.9809,0.9886
+resnet18_extraction,32 à 96,avec casque,0.8023,0.9574,0.873
+resnet18_extraction,>= 96x96,sans casque,0.9959,0.9858,0.9909
+resnet18_extraction,>= 96x96,avec casque,0.9293,0.9787,0.9534
+resnet18_extraction,"hors SCUT, < 32x32",sans casque,0.689,0.8784,0.7723
+resnet18_extraction,"hors SCUT, < 32x32",avec casque,0.9327,0.8095,0.8667
+resnet18_finetuning,global,sans casque,0.9972,0.9866,0.9919
+resnet18_finetuning,global,avec casque,0.8544,0.9661,0.9068
+resnet18_finetuning,hors SCUT,sans casque,0.9082,0.9401,0.9239
+resnet18_finetuning,hors SCUT,avec casque,0.9783,0.9661,0.9722
+resnet18_finetuning,SCUT,sans casque,1.0,0.988,0.994
+resnet18_finetuning,< 32x32,sans casque,0.9961,0.9853,0.9907
+resnet18_finetuning,< 32x32,avec casque,0.7776,0.9307,0.8473
+resnet18_finetuning,32 à 96,sans casque,0.9984,0.9889,0.9936
+resnet18_finetuning,32 à 96,avec casque,0.8772,0.9807,0.926
+resnet18_finetuning,>= 96x96,sans casque,0.998,0.9853,0.9916
+resnet18_finetuning,>= 96x96,avec casque,0.9277,0.9894,0.9575
+resnet18_finetuning,"hors SCUT, < 32x32",sans casque,0.8689,0.955,0.9099
+resnet18_finetuning,"hors SCUT, < 32x32",avec casque,0.9773,0.9307,0.9534

@@ -5,54 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeSite</title>
 <style>
+  :root { --nuit: #071d3b; --ardoise: #37475a; --bord: #c9ced6; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: #1d2329; background: #f3f4f5; }
-  header { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 14px 24px; background: #fff; border-bottom: 1px solid #d5d9dd; }
-  h1 { font-size: 20px; margin: 0 auto 0 0; }
-  h2 { font-size: 14px; margin: 0 0 8px; color: #56606a; font-weight: 600; }
-  select, button { font: inherit; padding: 7px 10px; border: 1px solid #b4bbc2; border-radius: 6px; background: #fff; color: inherit; max-width: 260px; }
-  button { background: #1d2329; color: #fff; border-color: #1d2329; cursor: pointer; }
-  :focus-visible { outline: 3px solid #5b9bd5; outline-offset: 2px; }
-  main { padding: 20px 24px; max-width: 1700px; margin: auto; }
-  #etat { padding: 14px 18px; border-radius: 6px; background: #fff; border: 1px solid #d5d9dd; margin-bottom: 20px; font-size: 18px; }
+  body { margin: 0; min-height: 100vh; font: 16px/1.45 Helvetica, Arial, sans-serif; color: var(--nuit); background: linear-gradient(to right, #deebf9, #f3f4f6) fixed; }
+  h1, h2 { font-family: "Times New Roman", Times, serif; font-weight: 700; margin: 0; text-shadow: 1px 2px 3px rgba(7, 29, 59, .25); }
+  .carte { background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(7, 29, 59, .14); }
+  button { font: inherit; font-weight: 700; color: #fff; background: linear-gradient(to right, var(--nuit), var(--ardoise)); border: 0; border-radius: 10px; padding: 10px 20px; cursor: pointer; }
+  button:hover { background: var(--nuit); }
+  select { font: inherit; color: inherit; background: #fff; border: 1px solid var(--bord); border-radius: 8px; padding: 9px 10px; margin-left: 6px; max-width: 240px; }
+  :focus-visible { outline: 3px solid #97b2ee; outline-offset: 1px; }
+  main { max-width: 1600px; margin: auto; padding: 20px 24px; display: grid; gap: 18px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 14px 24px; }
+  header h1 { font-size: 30px; margin-right: auto; }
+  label { font-weight: 700; }
+  #etat { padding: 14px 24px; font-size: 18px; }
   #etat strong { font-size: 26px; margin-right: 14px; }
-  #etat.alerte { background: #c62828; border-color: #c62828; color: #fff; }
-  #etat.ok { background: #2e7031; border-color: #2e7031; color: #fff; }
-  #vues { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  #vues img { width: 100%; max-height: 62vh; object-fit: contain; background: #e3e6e8; border-radius: 4px; display: block; }
-  .cle { font-weight: 400; margin-left: 12px; white-space: nowrap; }
-  .cle::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; border: 3px solid #e62828; vertical-align: -1px; }
+  #etat.alerte { background: #c62828; color: #fff; }
+  #etat.ok { background: #2e7031; color: #fff; }
+  #vues { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  #vues section { padding: 16px 20px 20px; min-width: 0; }
+  .titre { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin-bottom: 10px; }
+  h2 { font-size: 21px; }
+  #vues img { width: 100%; height: 56vh; object-fit: contain; background: #eef2f7; border-radius: 8px; display: block; }
+  .cle::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 3px solid #e62828; vertical-align: -1px; }
   .cle.avec::before { border-color: #28c83c; }
-  details { margin-top: 20px; background: #fff; border: 1px solid #d5d9dd; border-radius: 6px; padding: 12px 18px; }
-  summary { cursor: pointer; font-weight: 600; }
-  pre { font-size: 13px; max-height: 420px; overflow: auto; }
-  body.survol { box-shadow: inset 0 0 0 5px #5b9bd5; }
+  details { padding: 14px 24px; }
+  summary { cursor: pointer; font-weight: 700; }
+  pre { font-size: 14px; max-height: 420px; overflow: auto; }
+  body.survol { box-shadow: inset 0 0 0 5px #97b2ee; }
   [hidden] { display: none !important; }
-  @media (max-width: 800px) { #vues { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { #vues { grid-template-columns: 1fr; } #vues img { height: auto; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>SafeSite</h1>
-  <label>Détecteur <select id="modele"></select></label>
-  <label id="zone-exemples" hidden>Exemple <select id="exemples"><option value="">Choisir…</option></select></label>
-  <button id="ouvrir">Ouvrir une image</button>
-  <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
-</header>
 <main>
-  <div id="etat" role="status">Ouvrir une image ou la glisser dans la page.</div>
+  <header class="carte">
+    <h1>SafeSite</h1>
+    <label>Détecteur <select id="modele"></select></label>
+    <label id="zone-exemples" hidden>Exemple <select id="exemples"><option value="">Choisir…</option></select></label>
+    <button id="ouvrir">Ouvrir une image</button>
+    <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+  </header>
+  <div id="etat" class="carte" role="status">Ouvrir une image ou la glisser dans la page.</div>
   <div id="vues" hidden>
-    <section><h2>Image d'entrée</h2><img id="entree" alt="Image d'entrée"></section>
-    <section><h2>Image annotée <span class="cle">sans casque</span><span class="cle avec">casque</span></h2><img id="annotee" alt="Image annotée"></section>
+    <section class="carte"><div class="titre"><h2>Image d'entrée</h2></div><img id="entree" alt="Image d'entrée"></section>
+    <section class="carte"><div class="titre"><h2>Image annotée</h2><span class="cle">sans casque</span><span class="cle avec">casque</span></div><img id="annotee" alt="Image annotée"></section>
   </div>
-  <details id="sortie" open hidden><summary>Sortie JSON</summary><pre id="json"></pre></details>
+  <details id="sortie" class="carte" open hidden><summary>Sortie JSON</summary><pre id="json"></pre></details>
 </main>
 <script>
 const $ = id => document.getElementById(id);
 let courante = null, demande = 0;
 
 function etat(classe, titre, texte) {
-  $("etat").className = classe;
+  $("etat").className = "carte " + classe;
   $("etat").replaceChildren();
   if (titre) $("etat").append(Object.assign(document.createElement("strong"), {textContent: titre}));
   $("etat").append(texte);

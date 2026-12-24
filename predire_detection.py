@@ -46,8 +46,19 @@ class FasterRCNN:
         return r["boxes"].cpu().numpy(), r["scores"].cpu().numpy(), r["labels"].cpu().numpy() - 1
 
 
+def est_frcnn(nom):
+    return nom.startswith("frcnn")
+
+
+def appareil_par_defaut(nom):
+    if torch.cuda.is_available():
+        return "cuda"
+    # sur un Mac M1, Faster R-CNN rend des boîtes fausses avec mps (erreurs Metal), sans lever d'exception
+    return "mps" if torch.backends.mps.is_available() and not est_frcnn(nom) else "cpu"
+
+
 def charger(nom, appareil, brut):
-    famille = FasterRCNN if nom.startswith("frcnn") else Yolo
+    famille = FasterRCNN if est_frcnn(nom) else Yolo
     return famille(os.path.join("resultats", "detection", nom), appareil, brut)
 
 
@@ -67,8 +78,7 @@ def main():
     p.add_argument("essais", nargs="*", default=["yolo11s", "frcnn_r50"])
     p.add_argument("--donnees", default="data/detection")
     p.add_argument("--ensemble", default="val", choices=["val", "test"])
-    p.add_argument("--appareil", default="cuda" if torch.cuda.is_available() else
-                   "mps" if torch.backends.mps.is_available() else "cpu")
+    p.add_argument("--appareil", default=None)
     p.add_argument("--vitesse-seule", action="store_true")
     args = p.parse_args()
 
@@ -78,23 +88,24 @@ def main():
     def lire(numero):
         return cv2.imread(os.path.join(args.donnees, "images", args.ensemble, numero + ".jpg"))
 
-    materiel = torch.cuda.get_device_name() if args.appareil.startswith("cuda") else f"{platform.machine()} {args.appareil}"
     echantillon = [lire(n) for n in numeros[::max(1, len(numeros) // 100)][:100]]
     for nom in args.essais:
         dossier = os.path.join("resultats", "detection", nom)
+        appareil = args.appareil or appareil_par_defaut(nom)
+        materiel = torch.cuda.get_device_name() if appareil.startswith("cuda") else f"{platform.machine()} {appareil}"
         if not args.vitesse_seule:
-            modele = charger(nom, args.appareil, brut=True)
+            modele = charger(nom, appareil, brut=True)
             boites, scores, classes = zip(*[modele(lire(n)) for n in numeros])
             np.savez_compressed(os.path.join(dossier, f"predictions_{args.ensemble}.npz"), numeros=np.array(numeros),
                                 fin=np.cumsum([len(s) for s in scores]), boites=np.concatenate(boites),
                                 scores=np.concatenate(scores), classes=np.concatenate(classes))
-        modele = charger(nom, args.appareil, brut=False)
+        modele = charger(nom, appareil, brut=False)
         durees = chronometrer(modele, echantillon)
         cout = {"materiel": materiel, "torch": torch.__version__, "ms_par_image": round(float(np.mean(durees)), 1),
                 "ms_p95": round(float(np.percentile(durees, 95)), 1),
                 "parametres": sum(q.numel() for q in modele.reseau.parameters()),
                 "mo": round(os.path.getsize(modele.chemin) / 1e6, 1)}
-        with open(os.path.join(dossier, "cout_" + args.appareil.split(":")[0] + ".json"), "w") as f:
+        with open(os.path.join(dossier, "cout_" + appareil.split(":")[0] + ".json"), "w") as f:
             json.dump(cout, f, indent=1)
         print(nom, "|", cout["materiel"], "|", cout["ms_par_image"], "ms par image, p95", cout["ms_p95"], "|",
               cout["parametres"], "paramètres |", cout["mo"], "Mo", flush=True)
